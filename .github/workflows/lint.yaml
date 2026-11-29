@@ -29,7 +29,8 @@ jobs:
         with:
           python-version: ${{ inputs.python-version }}
 
-      - name: Load entire cache
+      - name: Load prek cache
+        id: prek-cache
         uses: actions/cache@v5
         with:
           path: ~/.cache/prek
@@ -62,3 +63,10 @@ jobs:
         if: failure()
         run: |
           git diff
+
+      - name: Save prek cache
+        if: always() && steps.prek-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: .mypy_cache/
+          key: mypy-${{ runner.os }}-${{ github.sha }}
