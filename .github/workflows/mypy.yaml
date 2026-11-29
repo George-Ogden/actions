@@ -60,7 +60,7 @@ jobs:
       - name: Install Python dependencies
         if: steps.detect-files.outputs.no_files == 'false'
         run: |
-          uv sync --group types --no-dev
+          uv sync --group types --no-default-groups
           uv tool install mypy
 
       - name: Run MyPy
