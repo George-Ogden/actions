@@ -43,6 +43,16 @@ jobs:
         with:
           python-version: ${{ inputs.python-version }}
 
+      - name: Load MyPy cache
+        id: mypy-cache
+        if: steps.detect-files.outputs.no_files == 'false'
+        uses: actions/cache@v5
+        with:
+          path: .mypy_cache/
+          key: mypy-${{ runner.os }}-${{ github.sha }}
+          restore-keys: |
+            mypy-${{ runner.os }}-
+
       - name: Install latest version of uv
         if: steps.detect-files.outputs.no_files == 'false'
         uses: astral-sh/setup-uv@v7
@@ -57,3 +67,10 @@ jobs:
         if: steps.detect-files.outputs.no_files == 'false'
         run: |
           uv run --no-sync mypy ${{ inputs.mypy-flags }}
+
+      - name: Save MyPy cache
+        if: always() && steps.detect-files.outputs.no_files == 'false' && steps.mypy-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: .mypy_cache/
+          key: mypy-${{ runner.os }}-${{ github.sha }}
